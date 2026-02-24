@@ -1,0 +1,135 @@
+<div class="container">
+  <header>
+    <h1>Object Selector</h1>
+    <p class="subtitle">Click and drag to select objects from your images</p>
+  </header>
+
+  <main>
+    <app-image-selector 
+      (imageSelected)="onImageSelected($event)">
+    </app-image-selector>
+
+    @if (currentImage) {
+      <div class="workspace">
+        <!-- Top Section - Image and Controls -->
+        <div class="image-section">
+          <div class="image-container">
+            <div class="image-wrapper">
+              <img 
+                #imageElement
+                [src]="currentImage" 
+                alt="Selected object"
+                class="main-image"
+                (load)="updateAllCroppedObjects()"
+                (click)="onImageClick()">  <!-- Add click handler for deselect -->
+
+              <!-- Drawing Overlay -->
+              <div 
+                class="drawing-overlay"
+                appDrawRectangle
+                [drawingEnabled]="drawingEnabled"
+                [existingRectangles]="rectangles"
+                [selectedRectId]="selectedRectId"
+                (rectangleDrawn)="onRectangleDrawn($event)"
+                (rectangleUpdated)="onRectanglesUpdated($event)"
+                (rectangleResized)="onRectangleResized($event)"
+                (rectangleSelected)="onRectangleSelected($event)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Coordinates Panel -->
+          @if (liveRectangle; as rect) {
+            <div class="coordinates-panel">
+              <h3>Selection Coordinates</h3>
+              <div class="coordinates-grid">
+                <div class="coordinate-item">
+                  <div class="label">X</div>
+                  <div class="value">{{ Math.round(rect.x) }}</div>
+                </div>
+                <div class="coordinate-item">
+                  <div class="label">Y</div>
+                  <div class="value">{{ Math.round(rect.y) }}</div>
+                </div>
+                <div class="coordinate-item">
+                  <div class="label">Width</div>
+                  <div class="value">{{ Math.round(rect.width) }}</div>
+                </div>
+                <div class="coordinate-item">
+                  <div class="label">Height</div>
+                  <div class="value">{{ Math.round(rect.height) }}</div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button 
+              class="btn btn-primary"
+              [disabled]="selectedRectangles.length === 0"
+              (click)="exportSelections()">
+              Export Selections ({{ selectedRectangles.length }})
+            </button>
+            
+            @if (selectedRectangles.length > 0) {
+              <button 
+                class="btn btn-danger"
+                (click)="clearSelections()">
+                Clear All
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Bottom Section - Selected Objects (Now below image) -->
+        <div class="selected-objects-section">
+          <h2>
+            Selected Objects
+            @if (selectedRectangles.length > 0) {
+              <span class="badge">{{ selectedRectangles.length }}</span>
+            }
+          </h2>
+
+          @if (selectedRectangles.length > 0) {
+            <div class="objects-grid">
+              @for (selection of selectedRectangles; track selection.rectangle.id; let i = $index) {
+                <div class="object-card" 
+                     [class.selected]="selectedRectId === selection.rectangle.id"
+                     (click)="onBoxClick(selection.rectangle.id)">  <!-- Click on card to select -->
+                  <div class="color-strip" [style.background]="selection.rectangle.color || '#2196F3'"></div>
+                  <div class="object-preview">
+                    <img [src]="selection.imageData" alt="Cropped object">
+                    <div class="object-info">
+                      <div class="object-title">#{{ i + 1 }}</div>
+                      <div class="object-coords">
+                        <span>X:{{ Math.round(selection.rectangle.x) }}</span>
+                        <span>Y:{{ Math.round(selection.rectangle.y) }}</span>
+                        <span>W:{{ Math.round(selection.rectangle.width) }}</span>
+                        <span>H:{{ Math.round(selection.rectangle.height) }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="object-actions">
+                    <button class="btn-edit" (click)="editSelection(selection.rectangle.id); $event.stopPropagation()">
+                      Edit
+                    </button>
+                    <button class="btn-delete" (click)="removeSelection(selection.rectangle.id); $event.stopPropagation()">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <div class="empty-icon">🎯</div>
+              <p>No objects selected yet</p>
+              <small>Click and drag on the image to select objects</small>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>

@@ -1,0 +1,30 @@
+<div class="image-selector">
+  <div class="selector-controls">
+    <div class="upload-section">
+      <label for="imageUpload" class="btn btn-primary">
+        <span class="icon">📁</span>
+        Choose Image
+      </label>
+      <input 
+        type="file" 
+        id="imageUpload" 
+        accept="image/*"
+        (change)="onFileSelected($event)"
+        style="display: none;">
+    </div>
+    
+    <div class="sample-images">
+      <h4>Quick Select:</h4>
+      <div class="sample-list">
+        @for (img of sampleImages; track img.id) {
+          <button 
+            class="btn btn-secondary"
+            [class.active]="selectedImage === img.path"
+            (click)="selectSampleImage(img.path)">
+            {{ img.name }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
